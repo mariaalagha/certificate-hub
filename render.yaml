@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: certificate-hub
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATA_DIR
+        value: /data
+      - key: CHROME_PATH
+        value: /usr/bin/chromium
+      - key: SESSION_TTL_DAYS
+        value: "7"
+      # Set your public HTTPS domain in Render Dashboard after first deploy:
+      # - key: PUBLIC_BASE_URL
+      #   value: https://your-service.onrender.com
