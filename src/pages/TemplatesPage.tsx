@@ -1163,6 +1163,90 @@ export const TemplatesPage: React.FC = () => {
                         ))}
                       </div>
 
+                      <div className="space-y-3">
+                        <div>
+                          <div className="text-xs font-bold text-[#4B2328]">
+                            {lang === 'ar' ? 'بطاقات الورشة والساعات والتاريخ' : 'Workshop, Hours, and Date Badges'}
+                          </div>
+                          <div className="text-[11px] text-[#8A676C] mt-0.5">
+                            {lang === 'ar' ? 'تحكم بلون خلفية كل بطاقة وحجمها وموضعها بشكل مستقل.' : 'Set each badge background, size, and vertical position independently.'}
+                          </div>
+                        </div>
+                        {(
+                          [
+                            {
+                              label: lang === 'ar' ? 'الورشة' : 'Workshop',
+                              colorField: 'workshop_chip_color',
+                              scaleField: 'workshop_chip_scale',
+                              offsetField: 'workshop_chip_offset_y',
+                            },
+                            {
+                              label: lang === 'ar' ? 'عدد الساعات' : 'Hours',
+                              colorField: 'hours_chip_color',
+                              scaleField: 'hours_chip_scale',
+                              offsetField: 'hours_chip_offset_y',
+                            },
+                            {
+                              label: lang === 'ar' ? 'التاريخ' : 'Date',
+                              colorField: 'date_chip_color',
+                              scaleField: 'date_chip_scale',
+                              offsetField: 'date_chip_offset_y',
+                            },
+                          ] as const
+                        ).map((badge) => (
+                          <div key={badge.colorField} className="space-y-2 rounded-xl border border-[#F0D6D5] p-3">
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="text-xs font-bold text-[#4B2328]">{badge.label}</span>
+                              <input
+                                type="color"
+                                value={master[badge.colorField]}
+                                aria-label={`${badge.label} ${lang === 'ar' ? 'لون الخلفية' : 'background color'}`}
+                                onChange={(e) =>
+                                  setMaster({ ...master, [badge.colorField]: e.target.value })
+                                }
+                                className="w-9 h-8 cursor-pointer border-0 bg-transparent"
+                              />
+                            </div>
+                            <div>
+                              <div className="flex items-center justify-between text-[11px] font-bold mb-1">
+                                <span>{lang === 'ar' ? 'حجم البطاقة' : 'Badge Size'}</span>
+                                <span className="font-mono text-brand">{master[badge.scaleField]}%</span>
+                              </div>
+                              <input
+                                type="range"
+                                min={70}
+                                max={160}
+                                value={master[badge.scaleField]}
+                                onChange={(e) =>
+                                  setMaster({ ...master, [badge.scaleField]: Number(e.target.value) })
+                                }
+                                className="w-full accent-[#722731]"
+                              />
+                            </div>
+                            <div>
+                              <div className="flex items-center justify-between text-[11px] font-bold mb-1">
+                                <span>{lang === 'ar' ? 'الموضع الرأسي' : 'Vertical Position'}</span>
+                                <span className="font-mono text-brand" dir="ltr">
+                                  {master[badge.offsetField] > 0
+                                    ? `+${master[badge.offsetField]}`
+                                    : master[badge.offsetField]}px
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min={-120}
+                                max={120}
+                                value={master[badge.offsetField]}
+                                onChange={(e) =>
+                                  setMaster({ ...master, [badge.offsetField]: Number(e.target.value) })
+                                }
+                                className="w-full accent-[#722731]"
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
                       {/* Visibility Toggles */}
                       <div className="space-y-2 pt-1">
                         {(

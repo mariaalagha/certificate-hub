@@ -107,6 +107,15 @@ export function initSchema(): void {
       body_offset_y INTEGER NOT NULL DEFAULT 0,
       metadata_offset_y INTEGER NOT NULL DEFAULT 0,
       signer_offset_y INTEGER NOT NULL DEFAULT 0,
+      workshop_chip_color TEXT NOT NULL DEFAULT '#F9E0DF',
+      hours_chip_color TEXT NOT NULL DEFAULT '#F9E0DF',
+      date_chip_color TEXT NOT NULL DEFAULT '#F9E0DF',
+      workshop_chip_scale INTEGER NOT NULL DEFAULT 100,
+      hours_chip_scale INTEGER NOT NULL DEFAULT 100,
+      date_chip_scale INTEGER NOT NULL DEFAULT 100,
+      workshop_chip_offset_y INTEGER NOT NULL DEFAULT 0,
+      hours_chip_offset_y INTEGER NOT NULL DEFAULT 0,
+      date_chip_offset_y INTEGER NOT NULL DEFAULT 0,
       title_size INTEGER NOT NULL DEFAULT 40,
       name_size INTEGER NOT NULL DEFAULT 38,
       body_size INTEGER NOT NULL DEFAULT 17,
@@ -373,6 +382,33 @@ export function initSchema(): void {
   if (!hasColumn('master_templates', 'signer_offset_y')) {
     db.exec(`ALTER TABLE master_templates ADD COLUMN signer_offset_y INTEGER NOT NULL DEFAULT 0`);
   }
+  if (!hasColumn('master_templates', 'workshop_chip_color')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN workshop_chip_color TEXT NOT NULL DEFAULT '#F9E0DF'`);
+  }
+  if (!hasColumn('master_templates', 'hours_chip_color')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN hours_chip_color TEXT NOT NULL DEFAULT '#F9E0DF'`);
+  }
+  if (!hasColumn('master_templates', 'date_chip_color')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN date_chip_color TEXT NOT NULL DEFAULT '#F9E0DF'`);
+  }
+  if (!hasColumn('master_templates', 'workshop_chip_scale')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN workshop_chip_scale INTEGER NOT NULL DEFAULT 100`);
+  }
+  if (!hasColumn('master_templates', 'hours_chip_scale')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN hours_chip_scale INTEGER NOT NULL DEFAULT 100`);
+  }
+  if (!hasColumn('master_templates', 'date_chip_scale')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN date_chip_scale INTEGER NOT NULL DEFAULT 100`);
+  }
+  if (!hasColumn('master_templates', 'workshop_chip_offset_y')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN workshop_chip_offset_y INTEGER NOT NULL DEFAULT 0`);
+  }
+  if (!hasColumn('master_templates', 'hours_chip_offset_y')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN hours_chip_offset_y INTEGER NOT NULL DEFAULT 0`);
+  }
+  if (!hasColumn('master_templates', 'date_chip_offset_y')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN date_chip_offset_y INTEGER NOT NULL DEFAULT 0`);
+  }
 
   // Upgrade unique duplicate-prevention index to (workshop_id, participant_id, cert_type)
   // so the same person can hold different roles/types in different or same activities,
@@ -527,6 +563,9 @@ export function resetMasterTemplateForOrg(orgId: number): {
       show_signer=?, signer_name_size=?, signer_title_size=?, element_spacing=?,
       header_offset_y=?, title_offset_y=?, intro_offset_y=?, name_offset_y=?,
       body_offset_y=?, metadata_offset_y=?, signer_offset_y=?,
+      workshop_chip_color=?, hours_chip_color=?, date_chip_color=?,
+      workshop_chip_scale=?, hours_chip_scale=?, date_chip_scale=?,
+      workshop_chip_offset_y=?, hours_chip_offset_y=?, date_chip_offset_y=?,
       title_size=?, name_size=?, body_size=?, intro_size=?,
       show_qr=?, show_code=?, show_seal=?, show_border_pattern=?,
       updated_at = datetime('now')
@@ -559,6 +598,15 @@ export function resetMasterTemplateForOrg(orgId: number): {
     def.body_offset_y,
     def.metadata_offset_y,
     def.signer_offset_y,
+    def.workshop_chip_color,
+    def.hours_chip_color,
+    def.date_chip_color,
+    def.workshop_chip_scale,
+    def.hours_chip_scale,
+    def.date_chip_scale,
+    def.workshop_chip_offset_y,
+    def.hours_chip_offset_y,
+    def.date_chip_offset_y,
     def.title_size,
     def.name_size,
     def.body_size,

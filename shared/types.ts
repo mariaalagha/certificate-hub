@@ -95,6 +95,15 @@ export interface MasterTemplate {
   body_offset_y: number;
   metadata_offset_y: number;
   signer_offset_y: number;
+  workshop_chip_color: string;
+  hours_chip_color: string;
+  date_chip_color: string;
+  workshop_chip_scale: number;
+  hours_chip_scale: number;
+  date_chip_scale: number;
+  workshop_chip_offset_y: number;
+  hours_chip_offset_y: number;
+  date_chip_offset_y: number;
   title_size: number;
   name_size: number;
   body_size: number;
@@ -390,6 +399,15 @@ export function getDefaultMasterTemplate(organizationId: number): Omit<MasterTem
     body_offset_y: 0,
     metadata_offset_y: 0,
     signer_offset_y: 0,
+    workshop_chip_color: '#F9E0DF',
+    hours_chip_color: '#F9E0DF',
+    date_chip_color: '#F9E0DF',
+    workshop_chip_scale: 100,
+    hours_chip_scale: 100,
+    date_chip_scale: 100,
+    workshop_chip_offset_y: 0,
+    hours_chip_offset_y: 0,
+    date_chip_offset_y: 0,
     title_size: 40,
     name_size: 38,
     body_size: 17,

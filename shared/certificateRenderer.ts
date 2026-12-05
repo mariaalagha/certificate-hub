@@ -176,6 +176,25 @@ export function renderUnifiedCertificateInnerHtml(
   const bodyOffsetY = verticalOffset(master.body_offset_y);
   const metadataOffsetY = verticalOffset(master.metadata_offset_y);
   const signerOffsetY = verticalOffset(master.signer_offset_y);
+  const chipScale = (value: number) => Math.min(160, Math.max(70, Number(value) || 100));
+  const chipStyles = {
+    workshop: {
+      background: master.workshop_chip_color || secondary,
+      scale: chipScale(master.workshop_chip_scale),
+      offsetY: verticalOffset(master.workshop_chip_offset_y),
+    },
+    hours: {
+      background: master.hours_chip_color || secondary,
+      scale: chipScale(master.hours_chip_scale),
+      offsetY: verticalOffset(master.hours_chip_offset_y),
+    },
+    date: {
+      background: master.date_chip_color || secondary,
+      scale: chipScale(master.date_chip_scale),
+      offsetY: verticalOffset(master.date_chip_offset_y),
+    },
+    other: { background: secondary, scale: 100, offsetY: 0 },
+  };
 
   const spacingMap = {
     compact: { outerPad: '20px', innerPad: '32px 68px 34px', gap: '10px' },
@@ -239,44 +258,45 @@ export function renderUnifiedCertificateInnerHtml(
   const recipientName = data.participantNameAr || data.participantNameEn;
 
   // Build metadata chips cleanly per certificate type
-  const chips: Array<{ label: string; value: string }> = [];
+  const chips: Array<{ label: string; value: string; type: keyof typeof chipStyles }> = [];
   const formattedDate = formatDateDisplay(data.workshopDate || data.issuedAt, 'ar');
 
   if (data.certType === 'trainer') {
     if (data.workshopTitleAr) {
-      chips.push({ label: 'الورشة', value: data.workshopTitleAr });
+      chips.push({ label: 'الورشة', value: data.workshopTitleAr, type: 'workshop' });
     }
     if (typeConfig.show_hours && data.hours > 0) {
-      chips.push({ label: 'الساعات التدريبية', value: formatArabicHours(data.hours, false) });
+      chips.push({ label: 'الساعات التدريبية', value: formatArabicHours(data.hours, false), type: 'hours' });
     }
     if (formattedDate) {
-      chips.push({ label: 'تاريخ الورشة', value: formattedDate });
+      chips.push({ label: 'تاريخ الورشة', value: formattedDate, type: 'date' });
     }
   } else if (data.certType === 'participant') {
     if (data.workshopTitleAr) {
-      chips.push({ label: 'الورشة', value: data.workshopTitleAr });
+      chips.push({ label: 'الورشة', value: data.workshopTitleAr, type: 'workshop' });
     }
     if (typeConfig.show_hours && data.hours > 0) {
-      chips.push({ label: 'عدد الساعات', value: formatArabicHours(data.hours, false) });
+      chips.push({ label: 'عدد الساعات', value: formatArabicHours(data.hours, false), type: 'hours' });
     }
     if (formattedDate) {
-      chips.push({ label: 'تاريخ الورشة', value: formattedDate });
+      chips.push({ label: 'تاريخ الورشة', value: formattedDate, type: 'date' });
     }
   } else {
     // contributor: Role + Activity + Date + ONLY contribution hours if explicitly recorded (> 0)
     if (data.roleTitle) {
-      chips.push({ label: 'الدور', value: data.roleTitle });
+      chips.push({ label: 'الدور', value: data.roleTitle, type: 'other' });
     }
     if (data.workshopTitleAr) {
-      chips.push({ label: 'النشاط / المبادرة', value: data.workshopTitleAr });
+      chips.push({ label: 'النشاط / المبادرة', value: data.workshopTitleAr, type: 'workshop' });
     }
     if (formattedDate) {
-      chips.push({ label: 'تاريخ المساهمة', value: formattedDate });
+      chips.push({ label: 'تاريخ المساهمة', value: formattedDate, type: 'date' });
     }
     if (data.contributionHours && data.contributionHours > 0) {
       chips.push({
         label: 'ساعات المساهمة',
         value: formatArabicHours(data.contributionHours, true),
+        type: 'hours',
       });
     }
   }
@@ -285,14 +305,15 @@ export function renderUnifiedCertificateInnerHtml(
     chips.length > 0
       ? `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px;transform:translateY(${metadataOffsetY}px);">
           ${chips
-            .map(
-              (c) => `
-              <div style="display:inline-flex;align-items:center;gap:6px;background:${secondary};color:${primary};padding:6px 15px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid ${primary}2E;max-width:340px;">
+            .map((c) => {
+              const style = chipStyles[c.type];
+              return `
+              <div style="display:inline-flex;align-items:center;gap:${6 * style.scale / 100}px;background:${style.background};color:${primary};padding:${6 * style.scale / 100}px ${15 * style.scale / 100}px;border-radius:999px;font-size:${12.5 * style.scale / 100}px;font-weight:700;border:1px solid ${primary}2E;max-width:${340 * style.scale / 100}px;transform:translateY(${style.offsetY}px);">
                 <span style="opacity:0.78;font-weight:600;white-space:nowrap;">${escapeHtml(c.label)}:</span>
                 <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.value)}</span>
               </div>
-            `
-            )
+            `;
+            })
             .join('')}
         </div>`
       : '';
