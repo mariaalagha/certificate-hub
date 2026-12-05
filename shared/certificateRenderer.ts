@@ -166,6 +166,16 @@ export function renderUnifiedCertificateInnerHtml(
   const nameSize = Math.min(50, Math.max(26, Number(master.name_size) || 38));
   const bodySize = Math.min(22, Math.max(13, Number(master.body_size) || 17));
   const introSize = Math.min(36, Math.max(13, Number(master.intro_size) || 17));
+  const signerNameSize = Math.min(48, Math.max(18, Number(master.signer_name_size) || 29));
+  const signerTitleSize = Math.min(24, Math.max(10, Number(master.signer_title_size) || 12));
+  const verticalOffset = (value: number) => Math.min(120, Math.max(-120, Number(value) || 0));
+  const headerOffsetY = verticalOffset(master.header_offset_y);
+  const titleOffsetY = verticalOffset(master.title_offset_y);
+  const introOffsetY = verticalOffset(master.intro_offset_y);
+  const nameOffsetY = verticalOffset(master.name_offset_y);
+  const bodyOffsetY = verticalOffset(master.body_offset_y);
+  const metadataOffsetY = verticalOffset(master.metadata_offset_y);
+  const signerOffsetY = verticalOffset(master.signer_offset_y);
 
   const spacingMap = {
     compact: { outerPad: '20px', innerPad: '32px 68px 34px', gap: '10px' },
@@ -204,6 +214,10 @@ export function renderUnifiedCertificateInnerHtml(
       ? `border: 3px solid ${primary}; border-radius: 14px;`
       : master.border_style === 'classic_ornate'
       ? `border: 5px double ${primary}; border-radius: 10px;`
+      : master.border_style === 'geometric_gold'
+      ? `border: 2px solid ${accent}; border-radius: 8px; box-shadow: inset 0 0 0 6px ${bg}, inset 0 0 0 8px ${accent};`
+      : master.border_style === 'soft_arch'
+      ? `border: 4px double ${primary}; border-radius: 140px 140px 18px 18px / 64px 64px 18px 18px; box-shadow: inset 0 0 0 6px ${secondary};`
       : `border: 4px solid ${primary}; border-radius: 12px; box-shadow: inset 0 0 0 6px ${secondary}, inset 0 0 0 8px ${primary}66;`;
 
   // Header layout depending on logo_position
@@ -269,7 +283,7 @@ export function renderUnifiedCertificateInnerHtml(
 
   const chipsHtml =
     chips.length > 0
-      ? `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px;">
+      ? `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px;transform:translateY(${metadataOffsetY}px);">
           ${chips
             .map(
               (c) => `
@@ -290,7 +304,7 @@ export function renderUnifiedCertificateInnerHtml(
       : '';
 
   const cornersHtml =
-    master.border_style !== 'clean_ribbon'
+    master.border_style !== 'clean_ribbon' && master.border_style !== 'soft_arch'
       ? `
         <div style="position:absolute;top:14px;left:14px;pointer-events:none;z-index:3;">${cornerOrnamentSvg(primary, secondary, accent, false, false)}</div>
         <div style="position:absolute;top:14px;right:14px;pointer-events:none;z-index:3;">${cornerOrnamentSvg(primary, secondary, accent, true, false)}</div>
@@ -334,30 +348,36 @@ export function renderUnifiedCertificateInnerHtml(
       </div>`
     : '<div style="min-width:130px;"></div>';
 
-  const signerNameDisplay = master.signer_name_ar || 'ماريا الآغا';
-  const signerTitleDisplay = master.signer_title_ar || 'مؤسسة المبادرة (Founder)';
+  const signerNameDisplay = master.signer_name_ar?.trim() || '';
+  const signerTitleDisplay = master.signer_title_ar?.trim() || '';
+  const signerMarkup = sigSrc
+    ? `<img src="${escapeHtml(sigSrc)}" alt="Signature" style="max-height:48px;max-width:175px;object-fit:contain;" />`
+    : signerNameDisplay
+    ? `
+      <div style="font-family:'Amiri',serif;font-style:italic;font-weight:700;font-size:${signerNameSize}px;line-height:1.15;color:${primary};transform:rotate(-3deg);letter-spacing:0.3px;">
+        ${escapeHtml(signerNameDisplay)}
+      </div>
+      <svg width="142" height="10" viewBox="0 0 142 10" fill="none" style="margin-top:-2px;display:block;">
+        <path d="M8 7.5C36 2.5 98 1.5 134 5.5" stroke="${primary}" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+        <path d="M28 8.5C58 5.2 92 5 118 7.2" stroke="${accent}" stroke-width="1" stroke-linecap="round" opacity="0.75"/>
+      </svg>
+    `
+    : '';
+  const signerTitleMarkup = signerTitleDisplay
+    ? `<div style="font-size:${signerTitleSize}px;color:${primary}CC;font-weight:700;margin-top:2px;">${escapeHtml(signerTitleDisplay)}</div>`
+    : '';
 
-  const signatureBlock = `
-    <div style="text-align:center;min-width:225px;">
+  const signatureBlock = master.show_signer && (signerMarkup || signerTitleMarkup)
+    ? `
+    <div style="text-align:center;min-width:225px;transform:translateY(${signerOffsetY}px);">
       <div style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;margin-bottom:4px;">
-        ${
-          sigSrc
-            ? `<img src="${escapeHtml(sigSrc)}" alt="Signature" style="max-height:48px;max-width:175px;object-fit:contain;" />`
-            : `
-              <div style="font-family:'Amiri',serif;font-style:italic;font-weight:700;font-size:29px;line-height:1.15;color:${primary};transform:rotate(-3deg);letter-spacing:0.3px;">
-                ${escapeHtml(signerNameDisplay)}
-              </div>
-              <svg width="142" height="10" viewBox="0 0 142 10" fill="none" style="margin-top:-2px;display:block;">
-                <path d="M8 7.5C36 2.5 98 1.5 134 5.5" stroke="${primary}" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
-                <path d="M28 8.5C58 5.2 92 5 118 7.2" stroke="${accent}" stroke-width="1" stroke-linecap="round" opacity="0.75"/>
-              </svg>
-            `
-        }
+        ${signerMarkup}
       </div>
       <div style="width:195px;height:1.6px;background:linear-gradient(90deg, transparent, ${primary}, transparent);margin:2px auto 6px;"></div>
-      <div style="font-size:12px;color:${primary}CC;font-weight:700;margin-top:2px;">${escapeHtml(signerTitleDisplay)}</div>
+      ${signerTitleMarkup}
     </div>
-  `;
+  `
+    : '';
 
   return `
     <div class="cert-canvas" dir="rtl" style="position:relative;width:${width}px;height:${height}px;${outerBgCss}color:${textColor};font-family:'${font}','Cairo','Tajawal',sans-serif;overflow:hidden;box-sizing:border-box;padding:${sp.outerPad};">
@@ -369,7 +389,7 @@ export function renderUnifiedCertificateInnerHtml(
         ${cornersHtml}
 
         <!-- 1. HEADER: Initiative Name Only (Logo Removed & Balanced) -->
-        <div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;">
+        <div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;transform:translateY(${headerOffsetY}px);">
           <div style="font-size:21px;font-weight:800;color:${primary};line-height:1.3;">${escapeHtml(data.orgNameAr || 'مبادرة قلب المجتمع')}</div>
           <div style="font-size:11.5px;font-weight:700;color:${primary}A6;letter-spacing:2px;text-transform:uppercase;direction:ltr;">${escapeHtml(data.orgNameEn || 'HEART OF THE COMMUNITY INITIATIVE')}</div>
           <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px;">
@@ -382,19 +402,19 @@ export function renderUnifiedCertificateInnerHtml(
         <!-- 2. CENTER: Title, Intro, Prominent Recipient Name, Body, Metadata -->
         <div style="position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:${sp.gap};padding:8px 0;">
           <!-- Title with ornamental lines -->
-          <div style="display:flex;align-items:center;justify-content:center;gap:16px;">
+          <div style="display:flex;align-items:center;justify-content:center;gap:16px;transform:translateY(${titleOffsetY}px);">
             <span style="width:68px;height:2px;background:linear-gradient(90deg, ${primary}, transparent);border-radius:99px;"></span>
             <h1 style="margin:0;font-size:${titleSize}px;font-weight:800;color:${primary};line-height:1.2;">${escapeHtml(typeConfig.title_ar)}</h1>
             <span style="width:68px;height:2px;background:linear-gradient(270deg, ${primary}, transparent);border-radius:99px;"></span>
           </div>
 
           <!-- Intro line -->
-          <div style="font-size:${introSize}px;font-weight:600;color:${textColor}CC;margin-top:2px;">
+          <div style="font-size:${introSize}px;font-weight:600;color:${textColor}CC;margin-top:2px;transform:translateY(${introOffsetY}px);">
             ${escapeHtml(typeConfig.intro_ar)}
           </div>
 
           <!-- Recipient Name (Most Prominent Visual Element) -->
-          <div style="margin:4px 0 4px;">
+          <div style="margin:4px 0 4px;transform:translateY(${nameOffsetY}px);">
             <div style="font-size:${nameSize}px;font-weight:800;color:${primary};line-height:1.28;padding:0 24px;">
               ${escapeHtml(recipientName)}
             </div>
@@ -402,7 +422,7 @@ export function renderUnifiedCertificateInnerHtml(
           </div>
 
           <!-- Tailored Arabic Body -->
-          <p dir="rtl" style="margin:4px auto 0;max-width:820px;font-size:${bodySize}px;line-height:1.95;color:${textColor}EB;font-weight:500;direction:rtl;text-align:center;">
+          <p dir="rtl" style="margin:4px auto 0;max-width:820px;font-size:${bodySize}px;line-height:1.95;color:${textColor}EB;font-weight:500;direction:rtl;text-align:center;transform:translateY(${bodyOffsetY}px);">
             ${renderedBodyAr}
           </p>
 

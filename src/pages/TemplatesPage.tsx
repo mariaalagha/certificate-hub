@@ -848,12 +848,14 @@ export const TemplatesPage: React.FC = () => {
                         <label className="block text-xs font-bold text-[#4B2328] mb-1.5">
                           {lang === 'ar' ? 'نمط الإطار العنابي' : 'Frame Style'}
                         </label>
-                        <div className="grid grid-cols-3 gap-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                           {(
                             [
                               { id: 'royal_double', ar: 'إطار مزدوج فاخر', en: 'Royal Double' },
                               { id: 'classic_ornate', ar: 'إطار كلاسيكي مزخرف', en: 'Classic Ornate' },
                               { id: 'clean_ribbon', ar: 'إطار عصري بشريط', en: 'Clean Ribbon' },
+                              { id: 'geometric_gold', ar: 'إطار هندسي ذهبي', en: 'Geometric Gold' },
+                              { id: 'soft_arch', ar: 'إطار قوسي ناعم', en: 'Soft Arch' },
                             ] as Array<{ id: BorderStyle; ar: string; en: string }>
                           ).map((opt) => (
                             <button
@@ -1015,6 +1017,17 @@ export const TemplatesPage: React.FC = () => {
                           />
                         </div>
                       </div>
+                      <label className="flex items-center justify-between gap-3 rounded-xl border border-[#F0D6D5] p-3 hover:bg-[#FDF8F8] cursor-pointer">
+                        <span className="text-xs font-bold text-[#2B171A]">
+                          {lang === 'ar' ? 'إظهار توقيع واسم الموقّع والمسمى الوظيفي' : 'Show signer name and title'}
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={master.show_signer === 1}
+                          onChange={(e) => setMaster({ ...master, show_signer: e.target.checked ? 1 : 0 })}
+                          className="w-4 h-4 accent-[#722731]"
+                        />
+                      </label>
                     </>
                   )}
 
@@ -1076,6 +1089,18 @@ export const TemplatesPage: React.FC = () => {
                             min: 13,
                             max: 36,
                           },
+                          {
+                            field: 'signer_name_size' as const,
+                            label: lang === 'ar' ? 'حجم اسم الموقّع' : 'Signer Name Font Size',
+                            min: 18,
+                            max: 48,
+                          },
+                          {
+                            field: 'signer_title_size' as const,
+                            label: lang === 'ar' ? 'حجم المسمى الوظيفي' : 'Signer Title Font Size',
+                            min: 10,
+                            max: 24,
+                          },
                         ].map((s) => (
                           <div key={s.field} className="rounded-xl border border-[#F0D6D5] p-3">
                             <div className="flex items-center justify-between text-xs font-bold mb-1.5">
@@ -1089,6 +1114,48 @@ export const TemplatesPage: React.FC = () => {
                               value={master[s.field]}
                               onChange={(e) =>
                                 setMaster({ ...master, [s.field]: Number(e.target.value) })
+                              }
+                              className="w-full accent-[#722731]"
+                            />
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="space-y-3">
+                        <div>
+                          <div className="text-xs font-bold text-[#4B2328]">
+                            {lang === 'ar' ? 'تحريك النصوص داخل الشهادة' : 'Vertical Text Position'}
+                          </div>
+                          <div className="text-[11px] text-[#8A676C] mt-0.5">
+                            {lang === 'ar' ? 'القيمة السالبة ترفع العنصر والموجبة تخفضه.' : 'Negative values move items up; positive values move them down.'}
+                          </div>
+                        </div>
+                        {(
+                          [
+                            { field: 'header_offset_y', label: lang === 'ar' ? 'اسم المبادرة أعلى الشهادة' : 'Initiative Header' },
+                            { field: 'title_offset_y', label: lang === 'ar' ? 'عنوان الشهادة' : 'Certificate Title' },
+                            { field: 'intro_offset_y', label: lang === 'ar' ? 'السطر التمهيدي' : 'Intro Line' },
+                            { field: 'name_offset_y', label: lang === 'ar' ? 'اسم المستفيد' : 'Recipient Name' },
+                            { field: 'body_offset_y', label: lang === 'ar' ? 'نص الشهادة' : 'Certificate Body' },
+                            { field: 'metadata_offset_y', label: lang === 'ar' ? 'بيانات الورشة والساعات' : 'Workshop Details' },
+                            { field: 'signer_offset_y', label: lang === 'ar' ? 'قسم التوقيع' : 'Signature Block' },
+                          ] as const
+                        ).map((position) => (
+                          <div key={position.field} className="rounded-xl border border-[#F0D6D5] p-3">
+                            <div className="flex items-center justify-between text-xs font-bold mb-1.5">
+                              <span className="text-[#4B2328]">{position.label}</span>
+                              <span className="font-mono text-brand" dir="ltr">
+                                {master[position.field] > 0 ? `+${master[position.field]}` : master[position.field]}px
+                              </span>
+                            </div>
+                            <input
+                              type="range"
+                              min={-120}
+                              max={120}
+                              step={1}
+                              value={master[position.field]}
+                              onChange={(e) =>
+                                setMaster({ ...master, [position.field]: Number(e.target.value) })
                               }
                               className="w-full accent-[#722731]"
                             />

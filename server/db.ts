@@ -96,7 +96,17 @@ export function initSchema(): void {
       signer_name_en TEXT NOT NULL DEFAULT 'Maria Al-Agha',
       signer_title_ar TEXT NOT NULL DEFAULT 'مؤسسة المبادرة (Founder)',
       signer_title_en TEXT NOT NULL DEFAULT 'Founder',
+      show_signer INTEGER NOT NULL DEFAULT 1,
+      signer_name_size INTEGER NOT NULL DEFAULT 29,
+      signer_title_size INTEGER NOT NULL DEFAULT 12,
       element_spacing TEXT NOT NULL DEFAULT 'balanced',
+      header_offset_y INTEGER NOT NULL DEFAULT 0,
+      title_offset_y INTEGER NOT NULL DEFAULT 0,
+      intro_offset_y INTEGER NOT NULL DEFAULT 0,
+      name_offset_y INTEGER NOT NULL DEFAULT 0,
+      body_offset_y INTEGER NOT NULL DEFAULT 0,
+      metadata_offset_y INTEGER NOT NULL DEFAULT 0,
+      signer_offset_y INTEGER NOT NULL DEFAULT 0,
       title_size INTEGER NOT NULL DEFAULT 40,
       name_size INTEGER NOT NULL DEFAULT 38,
       body_size INTEGER NOT NULL DEFAULT 17,
@@ -333,6 +343,36 @@ export function initSchema(): void {
   if (!hasColumn('master_templates', 'intro_size')) {
     db.exec(`ALTER TABLE master_templates ADD COLUMN intro_size INTEGER NOT NULL DEFAULT 17`);
   }
+  if (!hasColumn('master_templates', 'show_signer')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN show_signer INTEGER NOT NULL DEFAULT 1`);
+  }
+  if (!hasColumn('master_templates', 'signer_name_size')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN signer_name_size INTEGER NOT NULL DEFAULT 29`);
+  }
+  if (!hasColumn('master_templates', 'signer_title_size')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN signer_title_size INTEGER NOT NULL DEFAULT 12`);
+  }
+  if (!hasColumn('master_templates', 'header_offset_y')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN header_offset_y INTEGER NOT NULL DEFAULT 0`);
+  }
+  if (!hasColumn('master_templates', 'title_offset_y')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN title_offset_y INTEGER NOT NULL DEFAULT 0`);
+  }
+  if (!hasColumn('master_templates', 'intro_offset_y')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN intro_offset_y INTEGER NOT NULL DEFAULT 0`);
+  }
+  if (!hasColumn('master_templates', 'name_offset_y')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN name_offset_y INTEGER NOT NULL DEFAULT 0`);
+  }
+  if (!hasColumn('master_templates', 'body_offset_y')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN body_offset_y INTEGER NOT NULL DEFAULT 0`);
+  }
+  if (!hasColumn('master_templates', 'metadata_offset_y')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN metadata_offset_y INTEGER NOT NULL DEFAULT 0`);
+  }
+  if (!hasColumn('master_templates', 'signer_offset_y')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN signer_offset_y INTEGER NOT NULL DEFAULT 0`);
+  }
 
   // Upgrade unique duplicate-prevention index to (workshop_id, participant_id, cert_type)
   // so the same person can hold different roles/types in different or same activities,
@@ -483,7 +523,10 @@ export function resetMasterTemplateForOrg(orgId: number): {
       primary_color=?, secondary_color=?, background_color=?, accent_color=?, text_color=?,
       border_style=?, bg_style=?, font_family=?, logo_url=?, logo_position=?,
       signature_url=?, seal_url=?, signer_name_ar=?, signer_name_en=?,
-      signer_title_ar=?, signer_title_en=?, element_spacing=?,
+      signer_title_ar=?, signer_title_en=?,
+      show_signer=?, signer_name_size=?, signer_title_size=?, element_spacing=?,
+      header_offset_y=?, title_offset_y=?, intro_offset_y=?, name_offset_y=?,
+      body_offset_y=?, metadata_offset_y=?, signer_offset_y=?,
       title_size=?, name_size=?, body_size=?, intro_size=?,
       show_qr=?, show_code=?, show_seal=?, show_border_pattern=?,
       updated_at = datetime('now')
@@ -505,7 +548,17 @@ export function resetMasterTemplateForOrg(orgId: number): {
     def.signer_name_en,
     def.signer_title_ar,
     def.signer_title_en,
+    def.show_signer,
+    def.signer_name_size,
+    def.signer_title_size,
     def.element_spacing,
+    def.header_offset_y,
+    def.title_offset_y,
+    def.intro_offset_y,
+    def.name_offset_y,
+    def.body_offset_y,
+    def.metadata_offset_y,
+    def.signer_offset_y,
     def.title_size,
     def.name_size,
     def.body_size,

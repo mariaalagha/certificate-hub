@@ -20,7 +20,12 @@ export type CertificateStatus = 'active' | 'revoked';
 
 export type CertificateType = 'trainer' | 'participant' | 'contributor';
 export type RecipientGender = 'female' | 'male';
-export type BorderStyle = 'royal_double' | 'classic_ornate' | 'clean_ribbon';
+export type BorderStyle =
+  | 'royal_double'
+  | 'classic_ornate'
+  | 'clean_ribbon'
+  | 'geometric_gold'
+  | 'soft_arch';
 export type BgStyle = 'soft_blush_white' | 'pure_white_blush_frame' | 'blush_gradient';
 export type LogoPosition = 'top_center' | 'top_start' | 'top_end';
 export type ElementSpacing = 'compact' | 'balanced' | 'spacious';
@@ -79,7 +84,17 @@ export interface MasterTemplate {
   signer_name_en: string;
   signer_title_ar: string;
   signer_title_en: string;
+  show_signer: number;
+  signer_name_size: number;
+  signer_title_size: number;
   element_spacing: ElementSpacing;
+  header_offset_y: number;
+  title_offset_y: number;
+  intro_offset_y: number;
+  name_offset_y: number;
+  body_offset_y: number;
+  metadata_offset_y: number;
+  signer_offset_y: number;
   title_size: number;
   name_size: number;
   body_size: number;
@@ -364,7 +379,17 @@ export function getDefaultMasterTemplate(organizationId: number): Omit<MasterTem
     signer_name_en: 'Maria Al-Agha',
     signer_title_ar: 'مؤسسة المبادرة (Founder)',
     signer_title_en: 'Founder',
+    show_signer: 1,
+    signer_name_size: 29,
+    signer_title_size: 12,
     element_spacing: 'balanced',
+    header_offset_y: 0,
+    title_offset_y: 0,
+    intro_offset_y: 0,
+    name_offset_y: 0,
+    body_offset_y: 0,
+    metadata_offset_y: 0,
+    signer_offset_y: 0,
     title_size: 40,
     name_size: 38,
     body_size: 17,
