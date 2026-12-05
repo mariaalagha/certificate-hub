@@ -100,6 +100,7 @@ export function initSchema(): void {
       title_size INTEGER NOT NULL DEFAULT 40,
       name_size INTEGER NOT NULL DEFAULT 38,
       body_size INTEGER NOT NULL DEFAULT 17,
+      intro_size INTEGER NOT NULL DEFAULT 17,
       show_qr INTEGER NOT NULL DEFAULT 1,
       show_code INTEGER NOT NULL DEFAULT 1,
       show_seal INTEGER NOT NULL DEFAULT 1,
@@ -329,6 +330,9 @@ export function initSchema(): void {
   if (!hasColumn('workshops', 'custom_body_male_ar')) {
     db.exec(`ALTER TABLE workshops ADD COLUMN custom_body_male_ar TEXT NOT NULL DEFAULT ''`);
   }
+  if (!hasColumn('master_templates', 'intro_size')) {
+    db.exec(`ALTER TABLE master_templates ADD COLUMN intro_size INTEGER NOT NULL DEFAULT 17`);
+  }
 
   // Upgrade unique duplicate-prevention index to (workshop_id, participant_id, cert_type)
   // so the same person can hold different roles/types in different or same activities,
@@ -393,9 +397,9 @@ export function ensureMasterTemplateForOrg(orgId: number): {
         organization_id, primary_color, secondary_color, background_color, accent_color, text_color,
         border_style, bg_style, font_family, logo_url, logo_position, signature_url, seal_url,
         signer_name_ar, signer_name_en, signer_title_ar, signer_title_en,
-        element_spacing, title_size, name_size, body_size,
+        element_spacing, title_size, name_size, body_size, intro_size,
         show_qr, show_code, show_seal, show_border_pattern
-      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
     ).run(
       orgId,
       org?.primary_color || def.primary_color,
@@ -418,6 +422,7 @@ export function ensureMasterTemplateForOrg(orgId: number): {
       def.title_size,
       def.name_size,
       def.body_size,
+      def.intro_size,
       def.show_qr,
       def.show_code,
       def.show_seal,
@@ -479,7 +484,7 @@ export function resetMasterTemplateForOrg(orgId: number): {
       border_style=?, bg_style=?, font_family=?, logo_url=?, logo_position=?,
       signature_url=?, seal_url=?, signer_name_ar=?, signer_name_en=?,
       signer_title_ar=?, signer_title_en=?, element_spacing=?,
-      title_size=?, name_size=?, body_size=?,
+      title_size=?, name_size=?, body_size=?, intro_size=?,
       show_qr=?, show_code=?, show_seal=?, show_border_pattern=?,
       updated_at = datetime('now')
      WHERE organization_id = ?`
@@ -504,6 +509,7 @@ export function resetMasterTemplateForOrg(orgId: number): {
     def.title_size,
     def.name_size,
     def.body_size,
+    def.intro_size,
     def.show_qr,
     def.show_code,
     def.show_seal,

@@ -33,6 +33,7 @@ import {
   type MasterTemplate,
   type RecipientGender,
   type TemplateFont,
+  TEMPLATE_FONTS,
   type Workshop,
 } from '../../shared/types';
 
@@ -905,8 +906,8 @@ export const TemplatesPage: React.FC = () => {
                         <label className="block text-xs font-bold text-[#4B2328] mb-1.5">
                           {lang === 'ar' ? 'الخط العربي الموحد' : 'Unified Arabic Font'}
                         </label>
-                        <div className="grid grid-cols-3 gap-2">
-                          {(['Cairo', 'Tajawal', 'Amiri'] as TemplateFont[]).map((f) => (
+                        <div className="grid grid-cols-2 gap-2">
+                          {TEMPLATE_FONTS.map((f: TemplateFont) => (
                             <button
                               key={f}
                               type="button"
@@ -918,7 +919,18 @@ export const TemplatesPage: React.FC = () => {
                               }`}
                               style={{ fontFamily: f }}
                             >
-                              {f === 'Cairo' ? 'Cairo — كايرو' : f === 'Tajawal' ? 'Tajawal — تجوال' : 'Amiri — أميري'}
+                              {({
+                                Cairo: 'Cairo — كايرو',
+                                Tajawal: 'Tajawal — تجوال',
+                                Amiri: 'Amiri — أميري',
+                                Almarai: 'Almarai — المراعي',
+                                Changa: 'Changa — تشانجا',
+                                'El Messiri': 'El Messiri — المصري',
+                                'IBM Plex Sans Arabic': 'IBM Plex Sans Arabic — آي بي إم',
+                                Mada: 'Mada — مدى',
+                                'Noto Kufi Arabic': 'Noto Kufi Arabic — نوتو كوفي',
+                                'Noto Naskh Arabic': 'Noto Naskh Arabic — نوتو نسخ',
+                              } satisfies Record<TemplateFont, string>)[f]}
                             </button>
                           ))}
                         </div>
@@ -1057,6 +1069,12 @@ export const TemplatesPage: React.FC = () => {
                             label: lang === 'ar' ? 'حجم نص الشهادة' : 'Body Font Size',
                             min: 14,
                             max: 21,
+                          },
+                          {
+                            field: 'intro_size' as const,
+                            label: lang === 'ar' ? 'حجم السطر التمهيدي' : 'Intro Line Font Size',
+                            min: 13,
+                            max: 36,
                           },
                         ].map((s) => (
                           <div key={s.field} className="rounded-xl border border-[#F0D6D5] p-3">

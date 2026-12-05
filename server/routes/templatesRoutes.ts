@@ -4,6 +4,7 @@ import { db, ensureMasterTemplateForOrg, resetMasterTemplateForOrg } from '../db
 import { requireAuth, requireRole, type AuthenticatedRequest } from '../auth.js';
 import { recordAudit } from '../audit.js';
 import { generateUnifiedCertificatePdfBuffer } from '../pdf.js';
+import { TEMPLATE_FONTS } from '../../shared/types.js';
 import type {
   CertificateType,
   CertificateTypeConfig,
@@ -25,7 +26,7 @@ const masterSchema = z.object({
   bg_style: z
     .enum(['soft_blush_white', 'pure_white_blush_frame', 'blush_gradient'])
     .default('soft_blush_white'),
-  font_family: z.enum(['Cairo', 'Tajawal', 'Amiri']).default('Cairo'),
+  font_family: z.enum(TEMPLATE_FONTS).default('Cairo'),
   logo_url: z.string().max(500).default(''),
   logo_position: z.enum(['top_center', 'top_start', 'top_end']).default('top_center'),
   signature_url: z.string().max(500).default(''),
@@ -38,6 +39,7 @@ const masterSchema = z.object({
   title_size: z.coerce.number().int().min(28).max(52).default(40),
   name_size: z.coerce.number().int().min(26).max(50).default(38),
   body_size: z.coerce.number().int().min(13).max(22).default(17),
+  intro_size: z.coerce.number().int().min(13).max(36).default(17),
   show_qr: z.union([z.boolean(), z.number()]).transform((v) => (v ? 1 : 0)).default(1),
   show_code: z.union([z.boolean(), z.number()]).transform((v) => (v ? 1 : 0)).default(1),
   show_seal: z.union([z.boolean(), z.number()]).transform((v) => (v ? 1 : 0)).default(1),
@@ -84,7 +86,7 @@ templatesRouter.put('/master', requireAuth, requireRole('super_admin', 'admin'),
       border_style=?, bg_style=?, font_family=?, logo_url=?, logo_position=?,
       signature_url=?, seal_url=?, signer_name_ar=?, signer_name_en=?,
       signer_title_ar=?, signer_title_en=?, element_spacing=?,
-      title_size=?, name_size=?, body_size=?,
+      title_size=?, name_size=?, body_size=?, intro_size=?,
       show_qr=?, show_code=?, show_seal=?, show_border_pattern=?,
       updated_at = datetime('now')
      WHERE organization_id = ?`
@@ -109,6 +111,7 @@ templatesRouter.put('/master', requireAuth, requireRole('super_admin', 'admin'),
     d.title_size,
     d.name_size,
     d.body_size,
+    d.intro_size,
     d.show_qr,
     d.show_code,
     d.show_seal,

@@ -165,6 +165,7 @@ export function renderUnifiedCertificateInnerHtml(
   const titleSize = Math.min(52, Math.max(28, Number(master.title_size) || 40));
   const nameSize = Math.min(50, Math.max(26, Number(master.name_size) || 38));
   const bodySize = Math.min(22, Math.max(13, Number(master.body_size) || 17));
+  const introSize = Math.min(36, Math.max(13, Number(master.intro_size) || 17));
 
   const spacingMap = {
     compact: { outerPad: '20px', innerPad: '32px 68px 34px', gap: '10px' },
@@ -388,7 +389,7 @@ export function renderUnifiedCertificateInnerHtml(
           </div>
 
           <!-- Intro line -->
-          <div style="font-size:16.5px;font-weight:600;color:${textColor}CC;margin-top:2px;">
+          <div style="font-size:${introSize}px;font-weight:600;color:${textColor}CC;margin-top:2px;">
             ${escapeHtml(typeConfig.intro_ar)}
           </div>
 

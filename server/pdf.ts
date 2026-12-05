@@ -73,6 +73,13 @@ function loadEmbeddedArabicFontsCss(): string {
     { pkg: '@fontsource/cairo', family: 'Cairo', weights: [400, 600, 700, 800] },
     { pkg: '@fontsource/tajawal', family: 'Tajawal', weights: [400, 500, 700, 800] },
     { pkg: '@fontsource/amiri', family: 'Amiri', weights: [400, 700] },
+    { pkg: '@fontsource/almarai', family: 'Almarai', weights: [400, 700] },
+    { pkg: '@fontsource/changa', family: 'Changa', weights: [400, 700] },
+    { pkg: '@fontsource/el-messiri', family: 'El Messiri', weights: [400, 700] },
+    { pkg: '@fontsource/ibm-plex-sans-arabic', family: 'IBM Plex Sans Arabic', weights: [400, 700] },
+    { pkg: '@fontsource/mada', family: 'Mada', weights: [400, 700] },
+    { pkg: '@fontsource/noto-kufi-arabic', family: 'Noto Kufi Arabic', weights: [400, 700] },
+    { pkg: '@fontsource/noto-naskh-arabic', family: 'Noto Naskh Arabic', weights: [400, 700] },
   ];
 
   const rules: string[] = [];
@@ -83,21 +90,19 @@ function loadEmbeddedArabicFontsCss(): string {
     const files = fs.readdirSync(filesDir);
 
     for (const weight of cfg.weights) {
-      for (const subset of ['arabic', 'latin']) {
-        const match = files.find((f) => f.includes(`-${subset}-${weight}-normal.woff2`));
-        if (!match) continue;
-        const fullPath = path.join(filesDir, match);
-        const b64 = fs.readFileSync(fullPath).toString('base64');
-        rules.push(`
-          @font-face {
-            font-family: '${cfg.family}';
-            font-style: normal;
-            font-weight: ${weight};
-            font-display: swap;
-            src: url(data:font/woff2;base64,${b64}) format('woff2');
-          }
-        `);
-      }
+      const match = files.find((f) => f.includes(`-arabic-${weight}-normal.woff2`));
+      if (!match) continue;
+      const fullPath = path.join(filesDir, match);
+      const b64 = fs.readFileSync(fullPath).toString('base64');
+      rules.push(`
+        @font-face {
+          font-family: '${cfg.family}';
+          font-style: normal;
+          font-weight: ${weight};
+          font-display: swap;
+          src: url(data:font/woff2;base64,${b64}) format('woff2');
+        }
+      `);
     }
   }
 

@@ -2,7 +2,19 @@ export type Language = 'ar' | 'en';
 export type TemplateLayout = 'classic' | 'modern' | 'distinction';
 export type TemplateLanguage = 'ar' | 'en' | 'bilingual';
 export type TemplateOrientation = 'landscape' | 'portrait';
-export type TemplateFont = 'Cairo' | 'Amiri' | 'Tajawal';
+export const TEMPLATE_FONTS = [
+  'Cairo',
+  'Tajawal',
+  'Amiri',
+  'Almarai',
+  'Changa',
+  'El Messiri',
+  'IBM Plex Sans Arabic',
+  'Mada',
+  'Noto Kufi Arabic',
+  'Noto Naskh Arabic',
+] as const;
+export type TemplateFont = (typeof TEMPLATE_FONTS)[number];
 export type WorkshopMode = 'in_person' | 'online' | 'hybrid';
 export type CertificateStatus = 'active' | 'revoked';
 
@@ -71,6 +83,7 @@ export interface MasterTemplate {
   title_size: number;
   name_size: number;
   body_size: number;
+  intro_size: number;
   show_qr: number;
   show_code: number;
   show_seal: number;
@@ -355,6 +368,7 @@ export function getDefaultMasterTemplate(organizationId: number): Omit<MasterTem
     title_size: 40,
     name_size: 38,
     body_size: 17,
+    intro_size: 17,
     show_qr: 1,
     show_code: 1,
     show_seal: 1,
